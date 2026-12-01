@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/form.css" />
+  <title>Login Page</title>
+</head>
+
+<body>
+  <div class="container height-100">
+    <form class="login-form">
+      <h1>Login</h1>
+      <input type="text" placeholder="Username" id="username" required />
+      <input type="password" placeholder="Password" id="password" required />
+      <button type="submit">Login</button>
+    </form>
+  </div>
+  <script src="./js/config.js"></script>
+  <script src="./js/style.js"></script>
+</body>
+
+<script>
+  const form = document.querySelector(".login-form");
+  const usernameField = document.getElementById("username");
+  const passwordField = document.getElementById("password");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const response = await fetch(`${window.CHESS_CONFIG.API_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: usernameField.value.trim(),
+          password: passwordField.value
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Login failed.");
+      localStorage.setItem("username", result.username);
+      localStorage.setItem("token", result.token);
+      window.location.href = "./start.html";
+    } catch (error) {
+      alert(error.message || "Unable to connect to the server.");
+    }
+  });
+</script>
+
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/form.css" />
+  <title>Registration Page</title>
+</head>
+
+<body>
+  <div class="container height-100">
+    <form class="register-form">
+      <h1>Registration Page</h1>
+      <input type="text" id="username" name="username" placeholder="Enter Username" required />
+      <input type="password" id="password" name="password" placeholder="Enter Password" required />
+      <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm Password" required />
+      <input type="text" id="firstname" placeholder="Enter Firstname" name="firstname" required />
+      <input type="text" id="lastname" placeholder="Enter Lastname" name="lastname" required />
+      <select name="type" id="type"  class="dropdown p-10" placeholder="Choose type" required>
+        <option value="player">player</option>
+        <option value="guest">guest</option>
+      </select>
+      <div>
+        <button type="submit" id="register">Register</button>
+        <a class="button-link" href="./login.html">Log In</a>
+      </div>
+      <div id="info-container" class="info-message"></div>
+    </form>
+  </div>
+  <script src="./js/config.js"></script>
+  <script src="./js/style.js"></script>
+</body>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const form = document.querySelector(".register-form");
+    const passwordField = document.getElementById("password");
+    const confirmPasswordField = document.getElementById("confirm_password");
+    const infoContainer = document.getElementById("info-container");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (passwordField.value !== confirmPasswordField.value) {
+        infoContainer.textContent = "Passwords do not match.";
+        confirmPasswordField.classList.add("error");
+        return;
+      }
+      try {
+        const response = await fetch(`${window.CHESS_CONFIG.API_URL}/users/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value.trim(),
+            password: passwordField.value,
+            firstName: document.getElementById("firstname").value.trim(),
+            lastName: document.getElementById("lastname").value.trim(),
+            type: document.getElementById("type").value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Registration failed.");
+        infoContainer.textContent = "Registered successfully. Please sign in.";
+        confirmPasswordField.classList.remove("error");
+        confirmPasswordField.classList.add("success");
+      } catch (error) {
+        infoContainer.textContent = error.message || "Unable to connect to the server.";
+      }
+    });
+  });
+</script>
+
+</html>
